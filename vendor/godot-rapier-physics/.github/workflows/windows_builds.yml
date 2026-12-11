@@ -1,0 +1,45 @@
+name: 🏁 Windows Builds
+on:
+  workflow_call:
+
+jobs:
+  build-windows:
+    runs-on: "windows-latest"
+    name: ${{ matrix.dimensions.short }} ${{ matrix.precision }} ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # ARM32 Is not officially supported yet, you need to self build rust target.
+        arch: ["x86_64-pc-windows-msvc", "i686-pc-windows-msvc", "aarch64-pc-windows-msvc"] #, "thumbv7a-pc-windows-msvc"]
+        precision: [single] #, double]
+        dimensions: [{"feature": "dim2", "short": "2d"}, {"feature": "dim3", "short": "3d"}]
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Godot
+        uses: appsinacup/setup-godot-action@main
+        with:
+          version: '4.7-stable'
+      - name: Build
+        uses: ./.github/actions/build
+        with:
+          arch: ${{ matrix.arch }}
+          features: serde-serialize,parallel,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
+      - name: Package export and editor libraries
+        shell: sh
+        run: |
+          sh scripts/package-build.sh windows "${{ matrix.dimensions.short }}" "${{ matrix.arch }}"
+      - name: Upload
+        uses: actions/upload-artifact@v6
+        with:
+          name: godot-rapier-${{ matrix.dimensions.short }}-${{ matrix.precision }}-${{ matrix.arch }}
+          path: |
+            bin${{ matrix.dimensions.short }}/**/*.dll
+          if-no-files-found: error
+      - name: Upload Static
+        uses: actions/upload-artifact@v6
+        with:
+          name: static-rapier-${{ matrix.dimensions.short }}-${{ matrix.precision }}-${{ matrix.arch }}
+          path: |
+            bin${{ matrix.dimensions.short }}/**/*.a
+          if-no-files-found: error

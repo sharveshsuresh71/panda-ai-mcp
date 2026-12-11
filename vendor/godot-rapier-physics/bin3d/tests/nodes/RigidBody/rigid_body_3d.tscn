@@ -1,0 +1,50 @@
+[gd_scene load_steps=11 format=3 uid="uid://cri8nuohiravf"]
+
+[ext_resource type="PackedScene" uid="uid://giro4ikkullp" path="res://tests/nodes/RigidBody/tests/3d/shape_stack.tscn" id="1_etrmd"]
+[ext_resource type="PackedScene" uid="uid://dsqnhw3pojva0" path="res://tests/nodes/RigidBody/tests/3d/continuous_detection.tscn" id="2_ek4cl"]
+[ext_resource type="PackedScene" path="res://tests/nodes/RigidBody/tests/3d/center_of_mass.tscn" id="3_com3d"]
+[ext_resource type="PackedScene" path="res://tests/nodes/RigidBody/tests/3d/force_at_point.tscn" id="4_fap3d"]
+[ext_resource type="PackedScene" path="res://tests/nodes/RigidBody/tests/3d/inverse_inertia_tensor.tscn" id="5_iit3d"]
+[ext_resource type="PackedScene" path="res://tests/nodes/RigidBody/tests/3d/multi_shape_inertia.tscn" id="6_msi3d"]
+[ext_resource type="PackedScene" path="res://tests/nodes/RigidBody/tests/3d/runtime_property_changes.tscn" id="7_rpc3d"]
+[ext_resource type="PackedScene" path="res://tests/nodes/RigidBody/tests/3d/runtime_joint_nodes.tscn" id="reg_runtime_joint_nodes"]
+[ext_resource type="PackedScene" path="res://tests/nodes/RigidBody/tests/3d/force_integration_callback.tscn" id="reg_force_integration_callback"]
+
+[sub_resource type="GDScript" id="GDScript_3dmc3"]
+script/source = "extends TestScene
+"
+
+[node name="rigid_body_3d" type="Node3D"]
+script = SubResource("GDScript_3dmc3")
+
+[node name="shape_stack_poly" parent="." instance=ExtResource("1_etrmd")]
+
+[node name="shape_stack_box" parent="." instance=ExtResource("1_etrmd")]
+shape = 3
+stack_height = 9
+
+[node name="shape_stack_sphere" parent="." instance=ExtResource("1_etrmd")]
+shape = 2
+stack_height = 42
+simulation_duration = 6
+
+[node name="continuous_detection_box" parent="." instance=ExtResource("2_ek4cl")]
+expected_to_fail = Array[int]([0])
+
+[node name="continuous_detection_concave" parent="." instance=ExtResource("2_ek4cl")]
+wall_type = 1
+expected_to_fail = Array[int]([0])
+
+[node name="center_of_mass" parent="." instance=ExtResource("3_com3d")]
+
+[node name="force_at_point" parent="." instance=ExtResource("4_fap3d")]
+
+[node name="inverse_inertia_tensor" parent="." instance=ExtResource("5_iit3d")]
+
+[node name="multi_shape_inertia" parent="." instance=ExtResource("6_msi3d")]
+
+[node name="runtime_property_changes" parent="." instance=ExtResource("7_rpc3d")]
+
+[node name="runtime_joint_nodes" parent="." instance=ExtResource("reg_runtime_joint_nodes")]
+
+[node name="force_integration_callback" parent="." instance=ExtResource("reg_force_integration_callback")]

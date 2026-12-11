@@ -1,0 +1,96 @@
+# PANDA AI
+
+Web-based 3D game generation platform with a remote MCP endpoint. Describe a game,
+get a structured plan, art direction and a downloadable **Godot 4** project. Connect
+Claude Code, Cursor or Codex to the same endpoint and call the same tools from your editor.
+
+## What works today
+
+| Area | Status |
+|---|---|
+| Web UI (workspace, MCP Center) | Working |
+| Remote MCP endpoint (Streamable HTTP, JSON responses) | Working |
+| `panda_status`, `panda_analyze_game_idea`, `panda_select_genre`, `panda_set_visual_style` | Working |
+| `panda_generate_game_plan` (deterministic planner, optional Groq/Gemini refinement) | Working |
+| `panda_create_game_project` (Godot 4 project zip, structural verification) | Working |
+| Realistic and stylized visual specs, LOW/MEDIUM/HIGH/ULTRA profiles | Working (specs and budgets; not GPU-tested) |
+| Opening and running the project in Godot | **Not done here.** Run it yourself in Godot 4.3+. |
+| Other tools in the spec (scenes, scripts, terrain, physics, LOD, textures, export…) | **Planned, not registered.** They are listed in `panda_status` and never return fake success. |
+| Blender / asset pipeline, native builds, executable export | Planned |
+| Genre-specific gameplay | Planned metadata only. Every genre gets the same base scene. |
+
+The spec's rule against fake success is followed: only tools that do real work are
+callable. Verification is structural (the main scene exists, referenced resources exist).
+A project is not claimed to build or run until you open it in Godot.
+
+## Architecture
+
+```
+browser (React/Vite)  ──POST /mcp──▶  lib/mcp.mjs  (JSON-RPC, stateless)
+                                        │
+                                        ├─ lib/tools.mjs     tool registry + schemas
+                                        ├─ lib/validate.mjs  strict input validation
+                                        ├─ lib/planner.mjs   idea → plan
+                                        ├─ lib/providers.mjs Groq / Gemini adapters (server-side keys)
+                                        ├─ lib/godot.mjs     Godot 4 files + verification
+                                        └─ lib/zip.mjs       packaging (fflate)
+
+server/index.mjs   Node server: serves dist/ + /mcp (self-hosted)
+api/mcp.mjs        serverless entry (Vercel-style) for the same /mcp handler
+```
+
+The MCP handler is stateless, so it runs on any serverless platform. The browser calls
+the same `/mcp` endpoint as external clients, so there is one code path.
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env        # optional: add provider keys
+npm run build
+npm start                   # http://localhost:8787  (MCP at /mcp)
+```
+
+For development with hot reload, run `npm start` in one terminal and `npm run dev` in
+another. Vite proxies `/mcp` to the API server.
+
+Tests: `npm test` (17 tests: validation, planning, Godot generation and verification, zip,
+MCP protocol, auth, key redaction).
+
+## Connect a client
+
+- **Claude Code:** `claude mcp add --transport http panda-ai https://YOUR-DOMAIN/mcp`
+- **Cursor:** add `{"mcpServers":{"panda-ai":{"url":"https://YOUR-DOMAIN/mcp"}}}` to `.cursor/mcp.json`
+- **Codex:** add `[mcp_servers.panda_ai]` with `url = "https://YOUR-DOMAIN/mcp"` to `~/.codex/config.toml`
+
+Client syntax changes between versions. Check your client's MCP docs if a command is rejected.
+
+## Deploy
+
+- **Static frontend:** build with `npm run build` and host `dist/` on any static host.
+- **MCP:** deploy `api/mcp.mjs` as a serverless function on a platform that supports Node 18+
+  (Vercel, Netlify Functions or similar), mapped to `/mcp`. Or run `npm start` on any host.
+- Set `PANDA_MCP_TOKEN` in production. Without it, the endpoint is open.
+- Set `TRUST_PROXY=1` only behind a proxy that sets `X-Forwarded-For`.
+
+**Production gaps to close before launch:**
+- Rate limiting is in-memory per instance. Use a shared store (Redis or Postgres) for multiple instances.
+- Authentication is a single shared bearer token. User accounts, per-user projects, usage records and audit logs need a database (PostgreSQL recommended) and are not implemented.
+- The Node server does not return a clean 413 for oversized bodies; it closes the connection instead.
+- No HTTPS/domain configuration is included.
+
+## Security notes
+
+- Provider keys are read from server environment variables only. They are never sent to the
+  browser, returned by any tool, or logged. `panda_status` reports only whether a key is set.
+- The model is sent user text as data inside a delimited block, and its output is accepted
+  only if each field matches a strict shape. Unknown fields are ignored.
+- Tool inputs are validated and unknown fields are rejected.
+- No shell execution is exposed through MCP.
+- Generated zips are returned in the response and are not stored.
+
+## Spec items not yet implemented
+
+The spec asks for Tailwind CSS. The UI uses plain CSS to avoid an extra dependency at this stage.
+It also calls for the official MCP TypeScript SDK. The protocol handler is hand-written (about
+150 lines) to keep dependencies minimal. Migrate to the SDK when the planned tools land.
