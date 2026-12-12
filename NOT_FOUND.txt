@@ -1,0 +1,1 @@
+vendor/effekseer/Release/Sample/01_AndrewFM01/Texture/starpart_.png
