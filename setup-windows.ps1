@@ -24,7 +24,7 @@ Need 'git' 'Install from https://git-scm.com'
 Need 'git-lfs' 'Install Git LFS, then run: git lfs install'
 Need 'node' 'Install Node.js 20 or newer from https://nodejs.org'
 Need 'npm' 'Comes with Node.js'
-Need 'g++' 'Native CLIs need MinGW-w64 (g++). Install it, e.g. via MSYS2, and add its bin folder to PATH.'
+if (-not (Get-Command g++ -ErrorAction SilentlyContinue)) { Write-Host 'Optional: g++ not found. Native CLIs (meshopt, Recast, Jolt, ozz) will be skipped. Install WinLibs (winget install BrechtSanders.WinLibs.POSIX.UCRT) and open a new PowerShell to enable them.' -ForegroundColor Yellow } else { Write-Host 'ok: g++' -ForegroundColor Green }
 
 if ($script:Missing) {
   Write-Host ""
