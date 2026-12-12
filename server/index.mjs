@@ -50,7 +50,7 @@ async function serveStatic(pathname, res) {
   }
   const safe = path.normalize(decoded).replace(/^(\.\.[/\\])+/, '');
   let file = path.join(dist, safe);
-  if (!file.startsWith(dist)) { res.writeHead(403).end(); return; }
+  if (file !== dist && !file.startsWith(dist + path.sep)) { res.writeHead(403).end(); return; }
   try {
     const stat = await fs.stat(file);
     if (stat.isDirectory()) file = path.join(file, 'index.html');
