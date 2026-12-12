@@ -6,7 +6,7 @@ import { ToolError } from '../lib/validate.mjs';
 import { resolveTool } from '../lib/tools.mjs';
 
 test('registry lists only the addons that pass the load test', () => {
-  assert.deepEqual([...ADDON_IDS].sort(), ['dialogic', 'godot-rapier', 'phantom-camera', 'scatter', 'spatial-gardener', 'terrain3d', 'waterways']);
+  assert.deepEqual([...ADDON_IDS].sort(), ['dialogic', 'effekseer', 'godot-rapier', 'phantom-camera', 'scatter', 'spatial-gardener', 'terrain3d', 'waterways']);
 });
 
 test('phantom-camera files are copied byte-for-byte into addons/', () => {
