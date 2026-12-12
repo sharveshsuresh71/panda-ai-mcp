@@ -12,3 +12,7 @@ data/godot-projects/*
 !data/godot-projects/.gitkeep
 __pycache__/
 *.pyc
+
+# Uploads in progress, screenshots, and staging folders are local data
+data/uploads/
+data/screenshots/

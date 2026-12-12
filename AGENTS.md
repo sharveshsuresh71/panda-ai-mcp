@@ -66,4 +66,19 @@ PANDA is an MCP server at `/mcp`. Set `PANDA_MCP_TOKEN` on the server and send i
 - `panda_set_visual_style`
 - `panda_generate_game_plan`
 - `panda_create_game_project`
+- `panda_upload_start`
+- `panda_upload_chunk`
+- `panda_upload_finish`
+- `panda_project_list`
+- `panda_project_read`
+- `panda_project_write`
+- `panda_project_delete`
+- `panda_project_export`
+- `panda_godot_screenshot`
+
+## Working on a project (Claude builds, PANDA holds the files)
+1. Upload a project zip (max 200 MB) in parts: `panda_upload_start` (say how many parts), then `panda_upload_chunk` for each part (base64, 8 MB max each, any order), then `panda_upload_finish`. The zip needs `project.godot` at the top level or in one folder.
+2. Read and change files: `panda_project_list`, `panda_project_read`, `panda_project_write` (use `encoding: "base64"` for .glb, .png, .ogg), `panda_project_delete`. Paths are relative with "/", and nothing may leave the project or touch `.godot`.
+3. Check your work with `panda_godot_check`, and see it with `panda_godot_screenshot` (returns a PNG). On a server without a screen, set `PANDA_XVFB=1`.
+4. When done, `panda_project_export` returns the project as a zip (base64).
 

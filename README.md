@@ -158,3 +158,25 @@ cd vendor/godot-ai && python -m godot_ai --transport streamable-http --port 8000
 Then set `GODOT_AI_MCP_URL=http://127.0.0.1:8000/mcp` and the same `GODOT_AI_HTTP_CAPABILITY` in PANDA's
 environment. `panda_status` reports `godot.state: connected`, and its tools appear as `godot_*`.
 Editor-only tools still need the Godot editor open with the godot-ai plugin.
+
+## Claude Desktop: build and check a game
+
+Claude Desktop connects to PANDA as a custom connector. Add the `/mcp` URL of your deployed server
+(HTTPS, with the token once Clerk is wired in). Then Claude can run the project tools below.
+
+Typical session:
+1. Claude uploads your game zip in parts: `panda_upload_start`, `panda_upload_chunk`, `panda_upload_finish`.
+   The limit is 200 MB per project, and each part is at most 8 MB.
+2. Claude reads and edits files with `panda_project_list`, `panda_project_read`, `panda_project_write`,
+   and `panda_project_delete`. Paths can't leave the project folder or touch `.godot`.
+3. Claude checks the work with `panda_godot_check` (headless load) and `panda_godot_screenshot`
+   (a real Godot render, returned as an image Claude can look at).
+4. Claude returns the finished project with `panda_project_export`, which gives a zip.
+
+Requirements for the checks and screenshots:
+- Godot 4 on the server, with `GODOT_BIN` pointing at it (4.3 or newer; tested with 4.7.2).
+- On a server without a screen, install `xvfb` and set `PANDA_XVFB=1`.
+- Uploads and screenshots are stored under `data/uploads/` and `data/screenshots/`, which are not committed.
+
+Limits: a project is at most 200 MB uncompressed, a single file at most 50 MB, and a project at most
+5000 files. Unfinished uploads expire after 24 hours.
