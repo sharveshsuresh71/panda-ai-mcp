@@ -56,8 +56,8 @@ def design_root(blocks, rhythm, style, times):
     length = blocks.leg_length
     yaw = sample_curve(p['yaw'], rhythm, style, times)
     final_yaw = float(sample_curve(p['yaw'], rhythm, style, [rhythm.duration])[0])
-    heading = blocks.frame[None] @ Rotation.from_euler('y', yaw, degrees=True).as_matrix()
-    final_heading = blocks.frame @ Rotation.from_euler('y', final_yaw, degrees=True).as_matrix()
+    heading = blocks.frame[None] @ Rotation.from_euler('y', np.reshape(yaw, (-1, 1)), degrees=True).as_matrix()
+    final_heading = blocks.frame @ Rotation.from_euler('y', np.reshape(final_yaw, (-1, 1)), degrees=True).as_matrix()
     delta = heading @ blocks.frame.T
     tilted = style.program.root['operator'] == 'curves' and ('pitch' in p or 'roll' in p)
     if tilted:

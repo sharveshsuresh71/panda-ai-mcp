@@ -160,7 +160,7 @@ def _effector(rig, blocks, rhythm, style, times, root, world, key, ground):
         _, _, delta = track(orient)
         if 'end_pitch' in p:
             pitch = sample_curve(p['end_pitch'], rhythm, style, times)
-            local = blocks.frame[None] @ Rotation.from_euler('x', pitch, degrees=True).as_matrix() @ blocks.frame.T[None]
+            local = blocks.frame[None] @ Rotation.from_euler('x', np.reshape(pitch, (-1, 1)), degrees=True).as_matrix() @ blocks.frame.T[None]
             delta = delta @ local
         elif 'end_rotation' in p:
             er = p['end_rotation']

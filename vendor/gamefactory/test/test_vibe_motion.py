@@ -366,7 +366,7 @@ class OperatorTest(unittest.TestCase):
         result, blocks, _ = run(male, spec)
         world = result["world"]
         j = idx(male, "hand.L")
-        want = (blocks.frame[None] @ Rotation.from_euler("x", np.linspace(0, 60, len(world)), degrees=True).as_matrix()
+        want = (blocks.frame[None] @ Rotation.from_euler("x", np.linspace(0, 60, len(world))[:, None], degrees=True).as_matrix()
                 @ blocks.frame.T @ male.rest_world[j, :3, :3])
         error = Rotation.from_matrix(np.swapaxes(world[:, j, :3, :3], -1, -2) @ want).magnitude()
         self.assertLess(np.degrees(error).max(), .5)

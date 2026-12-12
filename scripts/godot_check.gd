@@ -4,10 +4,20 @@ extends SceneTree
 
 func _init() -> void:
 	var failed := 0
+	# The main scene must load: this is the real "does the project open" test.
+	var main_scene := str(ProjectSettings.get_setting("application/run/main_scene", ""))
+	if main_scene == "" or not ResourceLoader.exists(main_scene):
+		print("CHECK_FAIL main scene missing or unreadable: " + main_scene)
+		failed += 1
+	elif ResourceLoader.load(main_scene) == null:
+		print("CHECK_FAIL main scene failed to load: " + main_scene)
+		failed += 1
+	else:
+		print("CHECK_PASS main scene " + main_scene)
+	# A project with no addons folder is valid: there is nothing to check.
 	var dir := DirAccess.open("res://addons")
 	if dir == null:
-		print("CHECK_FAIL project has no addons folder")
-		quit(1)
+		quit(1 if failed > 0 else 0)
 		return
 	for name in dir.get_directories():
 		var base := "res://addons/" + name

@@ -143,3 +143,18 @@ powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1
 ### Effekseer particles
 
 `panda_effekseer_simulate` runs an Effekseer `.efk` effect headless (no GPU) and reports particle counts. It uses the bundled test effects, such as `Laser02.efk` or `block.efk`. Built by `npm run build:native` into `native/bin/effekseer_cli`.
+
+## godot-ai: running it with PANDA
+
+`vendor/godot-ai` is the upstream godot-ai server at tag v4.5.3 (with its `.git` restored).
+Start it with both capability tokens (it refuses to start with only one):
+
+```bash
+export GODOT_AI_HTTP_CAPABILITY=$(python3 -c "import secrets;print(secrets.token_urlsafe(48))")
+export GODOT_AI_WS_TOKEN=$(python3 -c "import secrets;print(secrets.token_hex(32))")
+cd vendor/godot-ai && python -m godot_ai --transport streamable-http --port 8000
+```
+
+Then set `GODOT_AI_MCP_URL=http://127.0.0.1:8000/mcp` and the same `GODOT_AI_HTTP_CAPABILITY` in PANDA's
+environment. `panda_status` reports `godot.state: connected`, and its tools appear as `godot_*`.
+Editor-only tools still need the Godot editor open with the godot-ai plugin.
