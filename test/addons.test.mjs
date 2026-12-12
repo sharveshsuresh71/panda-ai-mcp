@@ -57,3 +57,8 @@ test('terrain3d is included with only Windows x86_64 libraries', () => {
   const cfg = Buffer.from(files['addons/terrain_3d/terrain.gdextension']).toString('utf8');
   assert.doesNotMatch(cfg, /linux\.|macos\.|android\.|ios\./);
 });
+
+test('addon size cap is bounded and at least 40 MB', async () => {
+  const { MAX_ADDON_BYTES } = await import('../lib/addons.mjs');
+  assert.ok(MAX_ADDON_BYTES >= 40 * 1024 * 1024 && MAX_ADDON_BYTES <= 200 * 1024 * 1024);
+});
