@@ -3,3 +3,10 @@ dist/
 .env
 native/bin/
 native/build/
+
+# MapAnything inputs and outputs are local data
+data/mapanything/input/*
+!data/mapanything/input/.gitkeep
+data/mapanything/output/
+data/godot-projects/*
+!data/godot-projects/.gitkeep
