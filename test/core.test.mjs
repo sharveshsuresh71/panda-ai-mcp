@@ -139,3 +139,16 @@ test('completeJSON with no providers returns a structured reason', async () => {
 test('visualSpec rejects unknown style', () => {
   assert.throws(() => visualSpec('cubist', 'LOW'));
 });
+
+test('production refuses to serve /mcp without PANDA_MCP_TOKEN', async () => {
+  const res = await handleMcpRequest({ rawBody: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }), env: { NODE_ENV: 'production' } });
+  assert.equal(res.status, 503);
+});
+
+test('production serves /mcp when a token is set and the caller sends it', async () => {
+  const env = { NODE_ENV: 'production', PANDA_MCP_TOKEN: 'secret-token-123' };
+  const denied = await handleMcpRequest({ rawBody: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }), env, headers: {} });
+  assert.equal(denied.status, 401);
+  const ok = await handleMcpRequest({ rawBody: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'ping' }), env, headers: { authorization: 'Bearer secret-token-123' } });
+  assert.equal(ok.status, 200);
+});

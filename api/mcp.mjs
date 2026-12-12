@@ -4,7 +4,7 @@
 import { handleMcpRequest } from '../lib/mcp.mjs';
 import { createRateLimiter, clientIp } from '../lib/ratelimit.mjs';
 
-const limiter = createRateLimiter({ limit: Number(process.env.RATE_LIMIT || 120), windowMs: 60_000 });
+const limiter = createRateLimiter({ limit: Number(process.env.RATE_LIMIT || 120), windowMs: 60_000, file: process.env.RATE_LIMIT_FILE || null });
 const MAX_BODY = 256 * 1024;
 
 async function getRawBody(req) {

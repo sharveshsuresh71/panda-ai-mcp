@@ -10,9 +10,16 @@ import { createRateLimiter, clientIp } from '../lib/ratelimit.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const PORT = Number(process.env.PORT || 8787);
+if (process.env.NODE_ENV === 'production' && !process.env.PANDA_MCP_TOKEN) {
+  console.error('Refusing to start: set PANDA_MCP_TOKEN when NODE_ENV=production.');
+  process.exit(1);
+}
+if (!process.env.PANDA_MCP_TOKEN) {
+  console.warn('Warning: PANDA_MCP_TOKEN is not set. The /mcp endpoint is open to anyone who can reach this server.');
+}
 const MAX_BODY = 256 * 1024;
 const trustProxy = process.env.TRUST_PROXY === '1';
-const limiter = createRateLimiter({ limit: Number(process.env.RATE_LIMIT || 120), windowMs: 60_000 });
+const limiter = createRateLimiter({ limit: Number(process.env.RATE_LIMIT || 120), windowMs: 60_000, file: process.env.RATE_LIMIT_FILE || null });
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
