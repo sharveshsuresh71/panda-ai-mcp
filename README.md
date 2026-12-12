@@ -54,7 +54,7 @@ npm start                   # http://localhost:8787  (MCP at /mcp)
 For development with hot reload, run `npm start` in one terminal and `npm run dev` in
 another. Vite proxies `/mcp` to the API server.
 
-Tests: `npm test` (26 tests, including the godot-ai bridge against a fake server: validation, planning, Godot generation and verification, zip,
+Tests: `npm test` (31 tests, including the godot-ai bridge against a fake server and the project registry: validation, planning, Godot generation and verification, zip,
 MCP protocol, auth, key redaction).
 
 ## godot-ai bridge
@@ -65,6 +65,10 @@ panda-ai then exposes godot-ai's tools as `godot_*` tools on the same `/mcp` end
 - godot-ai drives a live Godot editor, so its tools return real results only while the editor is open with the godot-ai plugin.
 - If godot-ai is unreachable, its tools are left out of `tools/list`, and calling one returns a clear tool error. Nothing is faked.
 - `panda_status` reports the bridge state (`connected` or `unreachable`) and how many tools it found.
+
+## Vendored projects
+
+`vendor/` holds 24 projects. `panda_projects` (read-only) lists each one with its kind, runtime, and whether its files are on disk. Its status says only that files are present. It doesn't say the project runs. Running a project needs its own bridge, and `godot-ai` is the only one wired so far.
 
 ## Connect a client
 
