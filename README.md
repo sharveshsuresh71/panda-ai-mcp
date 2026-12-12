@@ -123,3 +123,7 @@ Client syntax changes between versions. Check your client's MCP docs if a comman
 The spec asks for Tailwind CSS. The UI uses plain CSS to avoid an extra dependency at this stage.
 It also calls for the official MCP TypeScript SDK. The protocol handler is hand-written (about
 150 lines) to keep dependencies minimal. Migrate to the SDK when the planned tools land.
+
+### ozz-animation sampling
+
+`panda_ozz_sample` samples a skeletal animation at a time using the vendored ozz-animation runtime. It reads only the bundled sample `.ozz` files (plain names, no paths) and returns model-space joint positions. Built by `npm run build:native` into `native/bin/ozz_cli`.

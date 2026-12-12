@@ -64,3 +64,28 @@ const joltOut = path.join(bin, process.platform === 'win32' ? 'jolt_cli.exe' : '
 await run('g++', [...objects, path.join(joltObj, 'jolt_cli.o'), '-o', joltOut, '-pthread'], { maxBuffer: 64 * 1024 * 1024 });
 console.log(`built ${joltOut}`);
 
+// ozz_cli: ozz-animation runtime (base + animation runtime sources), built in parallel.
+const ozzRoot = path.join(root, 'vendor', 'ozz-animation');
+const ozzObj = path.join(root, 'native', 'build', 'ozz');
+mkdirSync(ozzObj, { recursive: true });
+const ozzSources = [];
+for (const dir of [path.join(ozzRoot, 'src', 'base'), path.join(ozzRoot, 'src', 'animation', 'runtime')]) {
+  const walkOzz = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walkOzz(p);
+      else if (e.name.endsWith('.cc')) ozzSources.push(p);
+    }
+  };
+  walkOzz(dir);
+}
+const ozzCompile = (src, obj) => run('g++', ['-std=c++17', '-O2', '-DNDEBUG', '-I', path.join(ozzRoot, 'include'), '-I', path.join(ozzRoot, 'src'), '-c', src, '-o', obj], { maxBuffer: 64 * 1024 * 1024 });
+const ozzObjects = ozzSources.map((src) => path.join(ozzObj, src.slice(ozzRoot.length + 1).replace(/[\\/]/g, '_') + '.o'));
+for (let i = 0; i < ozzSources.length; i += concurrency) {
+  await Promise.all(ozzSources.slice(i, i + concurrency).map((src, j) => ozzCompile(src, ozzObjects[i + j])));
+}
+await ozzCompile(path.join(root, 'native', 'ozz_cli.cpp'), path.join(ozzObj, 'ozz_cli.o'));
+const ozzOut = path.join(bin, process.platform === 'win32' ? 'ozz_cli.exe' : 'ozz_cli');
+await run('g++', [...ozzObjects, path.join(ozzObj, 'ozz_cli.o'), '-o', ozzOut, '-pthread'], { maxBuffer: 64 * 1024 * 1024 });
+console.log(`built ${ozzOut}`);
+
