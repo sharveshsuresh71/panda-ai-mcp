@@ -127,3 +127,15 @@ It also calls for the official MCP TypeScript SDK. The protocol handler is hand-
 ### ozz-animation sampling
 
 `panda_ozz_sample` samples a skeletal animation at a time using the vendored ozz-animation runtime. It reads only the bundled sample `.ozz` files (plain names, no paths) and returns model-space joint positions. Built by `npm run build:native` into `native/bin/ozz_cli`.
+
+### Windows setup
+
+Run `setup-windows.ps1` from the repo folder in PowerShell. It checks tools, restores LFS binaries, installs packages, builds native CLIs, runs tests, typecheck and build.
+
+```
+powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1
+```
+
+### Skill libraries
+
+`panda_skills_search` and `panda_skill_read` search and read the vendored SKILL.md files (read-only, ids only, no raw paths).

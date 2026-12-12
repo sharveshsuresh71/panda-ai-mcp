@@ -41,3 +41,31 @@ test('without a file the limiter works in memory', () => {
   assert.equal(r.hit('x').allowed, true);
   assert.equal(r.hit('x').allowed, false);
 });
+
+test('a corrupt rate-limit file starts empty instead of crashing', async () => {
+  const { writeFileSync, mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const path = await import('node:path');
+  const dir = mkdtempSync(path.join(tmpdir(), 'rl-'));
+  const file = path.join(dir, 'rl.json');
+  writeFileSync(file, '{not json');
+  const rl = createRateLimiter({ limit: 2, windowMs: 1000, file, now: () => 0 });
+  assert.equal(rl.hit('ip').allowed, true);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('flush writes counts that a new limiter reloads', async () => {
+  const { mkdtempSync, rmSync, readFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const path = await import('node:path');
+  const dir = mkdtempSync(path.join(tmpdir(), 'rl-'));
+  const file = path.join(dir, 'rl.json');
+  let t = 0;
+  const a = createRateLimiter({ limit: 2, windowMs: 60000, file, now: () => t });
+  a.hit('ip'); a.hit('ip');
+  a.flush();
+  assert.ok(readFileSync(file, 'utf8').includes('"count":2'));
+  const b = createRateLimiter({ limit: 2, windowMs: 60000, file, now: () => t });
+  assert.equal(b.hit('ip').allowed, false);
+  rmSync(dir, { recursive: true, force: true });
+});

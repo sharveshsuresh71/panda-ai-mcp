@@ -41,7 +41,14 @@ function readBody(req, max) {
 }
 
 async function serveStatic(pathname, res) {
-  const safe = path.normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, '');
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    res.writeHead(400, { 'content-type': 'text/plain' }).end('Bad request');
+    return;
+  }
+  const safe = path.normalize(decoded).replace(/^(\.\.[/\\])+/, '');
   let file = path.join(dist, safe);
   if (!file.startsWith(dist)) { res.writeHead(403).end(); return; }
   try {
@@ -96,3 +103,12 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log(`PANDA AI listening on http://localhost:${PORT}  (MCP: /mcp)`);
 });
+
+// Save pending rate-limit counts before exiting, so a restart does not forget them.
+for (const sig of ['SIGINT', 'SIGTERM']) {
+  process.once(sig, () => {
+    limiter.flush();
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 3000).unref();
+  });
+}
