@@ -54,7 +54,7 @@ npm start                   # http://localhost:8787  (MCP at /mcp)
 For development with hot reload, run `npm start` in one terminal and `npm run dev` in
 another. Vite proxies `/mcp` to the API server.
 
-Tests: `npm test` (36 tests, including the native mesh simplifier and the godot-ai bridge against a fake server and the project registry: validation, planning, Godot generation and verification, zip,
+Tests: `npm test` (41 tests, including the Blender stdio bridge, the native mesh simplifier and the godot-ai bridge against a fake server and the project registry: validation, planning, Godot generation and verification, zip,
 MCP protocol, auth, key redaction).
 
 ## godot-ai bridge
@@ -69,6 +69,10 @@ panda-ai then exposes godot-ai's tools as `godot_*` tools on the same `/mcp` end
 ## Native helpers (real wiring)
 
 `npm run build:native` compiles `native/meshopt_cli.cpp` against the vendored meshoptimizer sources (needs `g++`). The helper runs through `lib/native.mjs` with no temporary files, and `panda_mesh_simplify` exposes it over MCP. It reduces an OBJ mesh to a target ratio of triangles and optimizes the vertex cache. Built binaries are not committed.
+
+## Blender bridge (mcp-for-blender)
+
+Set `BLENDER_MCP_COMMAND` (for example `python`) and `BLENDER_MCP_ARGS` (a JSON array such as `["-m","blender_mcp"]`). panda-ai starts that server as a child process and talks to it over stdio, then exposes its tools as `blender_*`. Blender must be open with the mcp-for-blender addon enabled and its socket server started. If the server can't start, the tools are left out and `panda_status` shows why.
 
 ## Vendored projects
 
