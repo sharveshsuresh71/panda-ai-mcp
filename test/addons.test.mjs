@@ -6,7 +6,7 @@ import { ToolError } from '../lib/validate.mjs';
 import { resolveTool } from '../lib/tools.mjs';
 
 test('registry lists only the addons that pass the load test', () => {
-  assert.deepEqual([...ADDON_IDS].sort(), ['dialogic', 'godot-rapier', 'phantom-camera', 'spatial-gardener', 'terrain3d', 'waterways']);
+  assert.deepEqual([...ADDON_IDS].sort(), ['dialogic', 'godot-rapier', 'phantom-camera', 'scatter', 'spatial-gardener', 'terrain3d', 'waterways']);
 });
 
 test('phantom-camera files are copied byte-for-byte into addons/', () => {
@@ -67,4 +67,9 @@ test('godot-rapier has no editor plugin entry and ships the Windows DLL', () => 
 test('waterways and spatial-gardener are wired with their editor plugins', () => {
   const { plugins } = addonFiles(['waterways', 'spatial-gardener']);
   assert.deepEqual(plugins, ['res://addons/waterways/plugin.cfg', 'res://addons/dreadpon.spatial_gardener/plugin.cfg']);
+});
+test('scatter (Proton Scatter) is wired with its editor plugin', () => {
+  const { files, plugins } = addonFiles(['scatter']);
+  assert.deepEqual(plugins, ['res://addons/proton_scatter/plugin.cfg']);
+  assert.ok(files['addons/proton_scatter/plugin.cfg'] instanceof Uint8Array);
 });
