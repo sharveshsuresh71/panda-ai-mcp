@@ -54,7 +54,7 @@ npm start                   # http://localhost:8787  (MCP at /mcp)
 For development with hot reload, run `npm start` in one terminal and `npm run dev` in
 another. Vite proxies `/mcp` to the API server.
 
-Tests: `npm test` (49 tests, including the Recast navmesh builder, the Blender stdio bridge, the native mesh simplifier and the godot-ai bridge against a fake server and the project registry: validation, planning, Godot generation and verification, zip,
+Tests: `npm test` (52 tests, including the Jolt physics simulation, the Recast navmesh builder, the Blender stdio bridge, the native mesh simplifier and the godot-ai bridge against a fake server and the project registry: validation, planning, Godot generation and verification, zip,
 MCP protocol, auth, key redaction).
 
 ## godot-ai bridge
@@ -77,6 +77,10 @@ Set `BLENDER_MCP_COMMAND` (for example `python`) and `BLENDER_MCP_ARGS` (a JSON 
 ## Navigation mesh (Recast)
 
 `panda_navmesh_build` builds a walkable navmesh from a level mesh (OBJ) with Recast. It uses the same native-build step as the other helpers, so `npm run build:native` builds both `meshopt_cli` and `recast_cli`. Parameters are in world units: agent height and radius, max climb, and max slope.
+
+## Physics (Jolt)
+
+`panda_physics_simulate` runs a short Jolt Physics simulation. Static boxes and dynamic spheres or boxes fall and settle, and the tool returns where the dynamic bodies end up. The build compiles all of `vendor/jolt-physics` in parallel, so the first `npm run build:native` takes a few minutes.
 
 ## Vendored projects
 

@@ -87,7 +87,7 @@ test('MCP initialize, tools/list and notifications', async () => {
   assert.ok(init.result.capabilities.tools);
   const list = JSON.parse((await handleMcpRequest({ rawBody: rpc('tools/list', {}) })).body);
   const names = list.result.tools.map((t) => t.name);
-  assert.deepEqual(names, ['panda_status', 'panda_projects', 'panda_mesh_simplify', 'panda_navmesh_build', 'panda_analyze_game_idea', 'panda_select_genre', 'panda_set_visual_style', 'panda_generate_game_plan', 'panda_create_game_project']);
+  assert.deepEqual(names, ['panda_status', 'panda_projects', 'panda_mesh_simplify', 'panda_navmesh_build', 'panda_physics_simulate', 'panda_analyze_game_idea', 'panda_select_genre', 'panda_set_visual_style', 'panda_generate_game_plan', 'panda_create_game_project']);
   const note = await handleMcpRequest({ rawBody: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) });
   assert.equal(note.status, 202);
 });

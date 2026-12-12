@@ -39,3 +39,28 @@ await run('g++', [
 ], { maxBuffer: 64 * 1024 * 1024 });
 console.log(`built ${recastOut}`);
 
+// jolt_cli: Jolt Physics. Sources compile in parallel, then link with the CLI.
+const joltRoot = path.join(root, 'vendor', 'jolt-physics');
+const joltObj = path.join(root, 'native', 'build', 'jolt');
+mkdirSync(joltObj, { recursive: true });
+const joltSources = [];
+const walk = (dir) => {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p);
+    else if (e.name.endsWith('.cpp')) joltSources.push(p);
+  }
+};
+walk(path.join(joltRoot, 'Jolt'));
+const { cpus } = await import('node:os');
+const concurrency = Math.max(1, cpus().length);
+const objects = joltSources.map((src) => path.join(joltObj, src.slice(joltRoot.length + 1).replace(/[\\/]/g, '_') + '.o'));
+const compile = async (src, obj) => run('g++', ['-std=c++17', '-O2', '-DNDEBUG', '-march=x86-64-v2', '-I', joltRoot, '-c', src, '-o', obj], { maxBuffer: 64 * 1024 * 1024 });
+for (let i = 0; i < joltSources.length; i += concurrency) {
+  await Promise.all(joltSources.slice(i, i + concurrency).map((src, j) => compile(src, objects[i + j])));
+}
+await compile(path.join(root, 'native', 'jolt_cli.cpp'), path.join(joltObj, 'jolt_cli.o'));
+const joltOut = path.join(bin, process.platform === 'win32' ? 'jolt_cli.exe' : 'jolt_cli');
+await run('g++', [...objects, path.join(joltObj, 'jolt_cli.o'), '-o', joltOut, '-pthread'], { maxBuffer: 64 * 1024 * 1024 });
+console.log(`built ${joltOut}`);
+

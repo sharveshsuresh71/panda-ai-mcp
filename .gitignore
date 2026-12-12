@@ -2,3 +2,4 @@ node_modules/
 dist/
 .env
 native/bin/
+native/build/
