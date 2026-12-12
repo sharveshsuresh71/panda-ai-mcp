@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "panda-ai": {
+      "type": "http",
+      "url": "https://YOUR-DOMAIN/mcp",
+      "headers": {
+        "Authorization": "Bearer ${PANDA_MCP_TOKEN}"
+      }
+    },
+    "godot-ai": {
+      "type": "http",
+      "url": "http://127.0.0.1:8000/mcp"
+    }
+  }
+}

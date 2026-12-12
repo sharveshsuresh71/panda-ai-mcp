@@ -1,0 +1,7 @@
+# Require review from the repo owner for MCP config and secrets-related files.
+# Replace @your-org/security-team with your team or user handle.
+/.mcp.json                    @your-org/security-team
+/.github/copilot/mcp.json     @your-org/security-team
+/.env.example                 @your-org/security-team
+/SECURITY-MCP.md              @your-org/security-team
+/security/                    @your-org/security-team
