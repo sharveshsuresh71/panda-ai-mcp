@@ -54,7 +54,7 @@ npm start                   # http://localhost:8787  (MCP at /mcp)
 For development with hot reload, run `npm start` in one terminal and `npm run dev` in
 another. Vite proxies `/mcp` to the API server.
 
-Tests: `npm test` (41 tests, including the Blender stdio bridge, the native mesh simplifier and the godot-ai bridge against a fake server and the project registry: validation, planning, Godot generation and verification, zip,
+Tests: `npm test` (49 tests, including the Recast navmesh builder, the Blender stdio bridge, the native mesh simplifier and the godot-ai bridge against a fake server and the project registry: validation, planning, Godot generation and verification, zip,
 MCP protocol, auth, key redaction).
 
 ## godot-ai bridge
@@ -73,6 +73,10 @@ panda-ai then exposes godot-ai's tools as `godot_*` tools on the same `/mcp` end
 ## Blender bridge (mcp-for-blender)
 
 Set `BLENDER_MCP_COMMAND` (for example `python`) and `BLENDER_MCP_ARGS` (a JSON array such as `["-m","blender_mcp"]`). panda-ai starts that server as a child process and talks to it over stdio, then exposes its tools as `blender_*`. Blender must be open with the mcp-for-blender addon enabled and its socket server started. If the server can't start, the tools are left out and `panda_status` shows why.
+
+## Navigation mesh (Recast)
+
+`panda_navmesh_build` builds a walkable navmesh from a level mesh (OBJ) with Recast. It uses the same native-build step as the other helpers, so `npm run build:native` builds both `meshopt_cli` and `recast_cli`. Parameters are in world units: agent height and radius, max climb, and max slope.
 
 ## Vendored projects
 

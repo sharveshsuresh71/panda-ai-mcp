@@ -24,3 +24,18 @@ await run('g++', [
   '-o', out,
 ], { maxBuffer: 64 * 1024 * 1024 });
 console.log(`built ${out}`);
+
+// recast_cli: Recast navigation, built from vendor/recast-navigation/Recast/Source.
+const recastSrc = path.join(root, 'vendor', 'recast-navigation', 'Recast', 'Source');
+const recastInc = path.join(root, 'vendor', 'recast-navigation', 'Recast', 'Include');
+const recastSources = readdirSync(recastSrc).filter((f) => f.endsWith('.cpp')).map((f) => path.join(recastSrc, f));
+const recastOut = path.join(bin, process.platform === 'win32' ? 'recast_cli.exe' : 'recast_cli');
+await run('g++', [
+  '-std=c++17', '-O2', '-DNDEBUG',
+  '-I', recastInc,
+  path.join(root, 'native', 'recast_cli.cpp'),
+  ...recastSources,
+  '-o', recastOut,
+], { maxBuffer: 64 * 1024 * 1024 });
+console.log(`built ${recastOut}`);
+
