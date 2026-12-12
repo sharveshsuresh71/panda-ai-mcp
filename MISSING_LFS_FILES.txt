@@ -294,3 +294,7 @@ vendor/effekseer/docs/Help_Cpp/18x/images/VisualStudio_ConfigurationAndPlatform_
 vendor/effekseer/docs/Help_Cpp/18x/images/VisualStudio_IncludeDir_En.png
 vendor/effekseer/docs/Help_Cpp/18x/images/VisualStudio_LibraryDir_En.png
 vendor/effekseer/docs/Help_Cpp/18x/images/HelpCpp_CoordinateSystem_En.png
+- vendor/unirig/examples/giraffe.glb
+- vendor/unirig/examples/tripo_carrot.glb
+- vendor/unirig/examples/bird.glb
+- vendor/unirig/examples/tira.glb
