@@ -53,3 +53,10 @@ test('panda_projects tool lists the registry over MCP', async () => {
   assert.equal(reply.result.isError, false);
   assert.equal(reply.result.structuredContent.total, PROJECTS.length);
 });
+
+test('godot-ocean-waves is a reference project, not an addon', async () => {
+  const { PROJECTS } = await import('../lib/projects.mjs');
+  const entry = PROJECTS.find((p) => p.id === 'godot-ocean-waves');
+  assert.equal(entry.kind, 'reference');
+  assert.match(entry.summary, /Reference only/);
+});
