@@ -1,0 +1,154 @@
+npm notice run panda-ai@0.1.0 test
+npm notice run node --test test/*.test.mjs
+✖ registry lists only the addons that pass the load test (6.2815ms)
+✔ phantom-camera files are copied byte-for-byte into addons/ (204.7419ms)
+✔ no addons requested means no addon files (0.4428ms)
+✔ unknown addon id is a tool error (0.9512ms)
+✔ create_game_project with phantom-camera enables the plugin and includes it in the zip (590.2485ms)
+✔ create_game_project without addons has no editor_plugins section (6.4737ms)
+✔ phantom-camera update checker is patched in the copy, not in vendor/ (96.1859ms)
+✔ terrain3d is included with only Windows x86_64 libraries (67.4343ms)
+✖ godot-rapier has no editor plugin entry and ships the Windows DLL (0.3582ms)
+✖ waterways and spatial-gardener are wired with their editor plugins (0.2403ms)
+✔ ignores X-Forwarded-For when no proxy is trusted (14.375ms)
+✔ takes the entry our proxy added, not the client-typed first entry (0.4638ms)
+✔ spoofed header cannot change the key when one proxy is trusted (0.2869ms)
+✔ falls back to socket address when header has too few entries (0.247ms)
+✔ parseTrustedHops accepts counts and rejects junk (0.4109ms)
+✔ validator rejects unknown fields, bad enums and short strings (5.0717ms)
+✔ idea analysis detects genre and style with word boundaries (8.8928ms)
+✔ plan is deterministic and marks generated vs planned scenes honestly (3.5033ms)
+✔ AI refinement without keys reports no provider and does not fail (1.1729ms)
+✔ provider order only includes configured providers and never exposes keys (0.5163ms)
+✔ Godot project generates and passes structural verification (8.0428ms)
+✔ verification catches a missing script reference (1.7527ms)
+✔ zip round-trips the project files (25.9881ms)
+✔ godot colour literal conversion (0.6683ms)
+✔ MCP initialize, tools/list and notifications (10.0047ms)
+✔ MCP tools/call: validation errors come back as tool errors (2.3812ms)
+✔ MCP unknown method, unknown tool, parse error (0.7122ms)
+✔ create_game_project returns a completed, verified zip (13.9522ms)
+✔ auth: bearer token enforced when PANDA_MCP_TOKEN is set (0.5994ms)
+✔ status never reveals provider keys (2500.2716ms)
+✔ completeJSON with no providers returns a structured reason (0.1944ms)
+✔ visualSpec rejects unknown style (0.0923ms)
+✔ production refuses to serve /mcp without PANDA_MCP_TOKEN (0.0856ms)
+✔ production serves /mcp when a token is set and the caller sends it (0.1565ms)
+✔ parseReply reads JSON and SSE bodies and picks the matching id (4.4208ms)
+✔ bridge lists tools with the godot_ prefix and forwards calls (133.9252ms)
+✔ bridge works with SSE replies (48.1999ms)
+✔ bridge starts a new session when the server drops the old one (54.1661ms)
+✔ unreachable godot-ai gives a clear error, never a fake result (4.7639ms)
+✔ MCP endpoint exposes godot tools only when GODOT_AI_MCP_URL is set (54.5247ms)
+✔ MCP tools/call forwards godot tools and validates arguments as an object (57.4165ms)
+✔ MCP tools/call on an unreachable godot tool returns a tool error, not a crash (2.9353ms)
+✔ panda_status reports godot-ai as not configured by default (2190.0467ms)
+✔ a timed-out godot-ai request says it did not answer, not that it is unreachable (3.648ms)
+✔ a refused connection still says godot-ai is not reachable (0.9552ms)
+✔ simplify reduces a 40x40 grid to about the requested ratio (114.7614ms)
+✔ simplified OBJ references only valid vertices (65.0582ms)
+✔ bad input comes back as a tool error, not a crash (38.4181ms)
+✔ MCP tool returns stats as text and the OBJ in structured content (43.9916ms)
+✔ invalid ratio is rejected by validation (0.9893ms)
+✔ a missing Recast binary is reported as recast_cli, not meshopt (4.5608ms)
+✔ a missing meshopt binary is reported as meshopt_cli (1.7064ms)
+✔ a missing ozz binary is reported as ozz_cli (0.8462ms)
+✔ navmesh of a flat 20x20 floor has polygons and only floor-height vertices (85.2614ms)
+✔ a wall splits the floor into more polygons (110.2269ms)
+✔ bad input is a tool error over MCP (51.8154ms)
+✔ samples the robot animation into joint positions (62.4401ms)
+✔ time past the end loops back (85.9806ms)
+✔ paths are refused: only plain .ozz names (1.7141ms)
+✔ ozz tool returns an error over MCP for a missing file (73.1586ms)
+✔ a sphere dropped onto a floor settles on top of it (102.3474ms)
+✔ bad body is a tool error over MCP (2.7056ms)
+✔ a valid simulation runs over MCP (83.6065ms)
+✔ registry ids are unique and every entry has a marker and summary (7.6917ms)
+✔ every vendored folder on disk is in the registry (2.2704ms)
+✔ summary totals add up (2365.7601ms)
+✔ missing and incomplete states are reported from disk (6.5768ms)
+✔ panda_projects tool lists the registry over MCP (1.125ms)
+✔ counts survive a restart when a file is configured (14.206ms)
+✔ expired windows are not restored after a restart (7.9829ms)
+✔ without a file the limiter works in memory (0.6322ms)
+✔ a corrupt rate-limit file starts empty instead of crashing (9.1297ms)
+✔ flush writes counts that a new limiter reloads (15.612ms)
+✔ the bundled hinge example builds two watertight parts (323.1351ms)
+✔ empty code is a tool error (1.5719ms)
+✔ code over the size limit is refused before running (0.4287ms)
+✔ invalid Sculta code is a tool error, not a crash (1.6192ms)
+✔ a missing Sculta install is reported clearly (0.802ms)
+✔ index finds SKILL.md files in both libraries (497.3984ms)
+✔ search matches keywords and returns short results (18.247ms)
+✔ read returns SKILL.md text for a known id (3.3429ms)
+✔ read refuses paths and unknown ids (0.3374ms)
+✔ stdio bridge starts the server, lists prefixed tools and forwards calls (143.314ms)
+✔ stdio bridge reports a missing command clearly (22.6371ms)
+✔ MCP endpoint exposes blender tools when BLENDER_MCP_COMMAND is set (124.1524ms)
+✔ bad BLENDER_MCP_ARGS is reported as a tool error, not a crash (0.7232ms)
+✔ panda_status shows blender as not configured by default (2002.1833ms)
+ℹ tests 87
+ℹ suites 0
+ℹ pass 84
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3090.1708
+
+✖ failing tests:
+
+test at test\addons.test.mjs:8:1
+✖ registry lists only the addons that pass the load test (6.2815ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'dialogic',
+  -   'godot-rapier',
+      'phantom-camera',
+  -   'spatial-gardener',
+      'terrain3d',
+  -   'waterways'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/sweth/Downloads/PANDA%20AI%20MCP/panda-ai-mcp/test/addons.test.mjs:9:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'dialogic', 'phantom-camera', 'terrain3d' ],
+    expected: [ 'dialogic', 'godot-rapier', 'phantom-camera', 'spatial-gardener', 'terrain3d', 'waterways' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\addons.test.mjs:61:1
+✖ godot-rapier has no editor plugin entry and ships the Windows DLL (0.3582ms)
+  Error [ToolError]: Unknown addon "godot-rapier". Available: terrain3d, phantom-camera, dialogic
+      at addonFiles (file:///C:/Users/sweth/Downloads/PANDA%20AI%20MCP/panda-ai-mcp/lib/addons.mjs:55:22)
+      at TestContext.<anonymous> (file:///C:/Users/sweth/Downloads/PANDA%20AI%20MCP/panda-ai-mcp/test/addons.test.mjs:62:30)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    expose: true
+  }
+
+test at test\addons.test.mjs:67:1
+✖ waterways and spatial-gardener are wired with their editor plugins (0.2403ms)
+  Error [ToolError]: Unknown addon "waterways". Available: terrain3d, phantom-camera, dialogic
+      at addonFiles (file:///C:/Users/sweth/Downloads/PANDA%20AI%20MCP/panda-ai-mcp/lib/addons.mjs:55:22)
+      at TestContext.<anonymous> (file:///C:/Users/sweth/Downloads/PANDA%20AI%20MCP/panda-ai-mcp/test/addons.test.mjs:68:23)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    expose: true
+  }

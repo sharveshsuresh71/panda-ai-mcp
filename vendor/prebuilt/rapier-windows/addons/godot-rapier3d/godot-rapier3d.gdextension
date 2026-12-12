@@ -1,0 +1,16 @@
+[configuration]
+
+entry_symbol = "rapier_3d_init"
+compatibility_minimum = 4.7
+
+
+[libraries]
+
+windows.editor.debug.x86_64 = "bin/editor/libgodot_rapier.windows.x86_64-pc-windows-msvc.dll"
+windows.debug.x86_64 = "bin/libgodot_rapier.windows.x86_64-pc-windows-msvc.dll"
+windows.release.x86_64 = "bin/libgodot_rapier.windows.x86_64-pc-windows-msvc.dll"
+
+[icons]
+
+Fluid3D = "icons/Fluid3D.svg"
+StateManager3D = "icons/StateManager3D.svg"

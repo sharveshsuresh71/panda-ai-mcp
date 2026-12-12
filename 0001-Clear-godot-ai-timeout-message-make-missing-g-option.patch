@@ -1,0 +1,72 @@
+From 641078f1ad6f03a98441a047cc1e7e4014d55f92 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 08:51:59 +0000
+Subject: [PATCH 1/2] Clear godot-ai timeout message; make missing g++ optional
+ in setup script
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01B5JgoQXJXc2JZnoL5PTvEZ
+---
+ lib/godot_bridge.mjs        |  5 ++++-
+ setup-windows.ps1           |  2 +-
+ test/godot_timeout.test.mjs | 19 +++++++++++++++++++
+ 3 files changed, 24 insertions(+), 2 deletions(-)
+ create mode 100644 test/godot_timeout.test.mjs
+
+diff --git a/lib/godot_bridge.mjs b/lib/godot_bridge.mjs
+index fa7c9c09..20f0c3f6 100644
+--- a/lib/godot_bridge.mjs
++++ b/lib/godot_bridge.mjs
+@@ -61,7 +61,10 @@ export function createGodotAiBridge({ url, prefix = BRIDGE_PREFIX, fetchImpl = f
+         body: JSON.stringify(body),
+         signal: AbortSignal.timeout(timeoutMs),
+       });
+-    } catch {
++    } catch (err) {
++      if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
++        throw new BridgeError(`godot-ai did not answer within ${timeoutMs / 1000} s. The Godot editor may be busy or frozen.`);
++      }
+       throw new BridgeError(`godot-ai is not reachable at ${url}. Start godot-ai and open the Godot editor with its plugin.`);
+     }
+     sessionFromLastReply = res.headers.get('mcp-session-id');
+diff --git a/setup-windows.ps1 b/setup-windows.ps1
+index f4192572..43085559 100644
+--- a/setup-windows.ps1
++++ b/setup-windows.ps1
+@@ -24,7 +24,7 @@ Need 'git' 'Install from https://git-scm.com'
+ Need 'git-lfs' 'Install Git LFS, then run: git lfs install'
+ Need 'node' 'Install Node.js 20 or newer from https://nodejs.org'
+ Need 'npm' 'Comes with Node.js'
+-Need 'g++' 'Native CLIs need MinGW-w64 (g++). Install it, e.g. via MSYS2, and add its bin folder to PATH.'
++if (-not (Get-Command g++ -ErrorAction SilentlyContinue)) { Write-Host 'Optional: g++ not found. Native CLIs (meshopt, Recast, Jolt, ozz) will be skipped. Install WinLibs (winget install BrechtSanders.WinLibs.POSIX.UCRT) and open a new PowerShell to enable them.' -ForegroundColor Yellow } else { Write-Host 'ok: g++' -ForegroundColor Green }
+ 
+ if ($script:Missing) {
+   Write-Host ""
+diff --git a/test/godot_timeout.test.mjs b/test/godot_timeout.test.mjs
+new file mode 100644
+index 00000000..e36121b2
+--- /dev/null
++++ b/test/godot_timeout.test.mjs
+@@ -0,0 +1,19 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { createGodotAiBridge } from '../lib/godot_bridge.mjs';
++
++test('a timed-out godot-ai request says it did not answer, not that it is unreachable', async () => {
++  const fetchImpl = async () => { throw Object.assign(new Error('The operation timed out.'), { name: 'TimeoutError' }); };
++  const bridge = createGodotAiBridge({ url: 'http://127.0.0.1:1/mcp', fetchImpl, timeoutMs: 1000 });
++  await assert.rejects(() => bridge.listTools({ fresh: true }), (err) => {
++    assert.match(err.message, /did not answer within 1 s/);
++    assert.doesNotMatch(err.message, /not reachable/);
++    return true;
++  });
++});
++
++test('a refused connection still says godot-ai is not reachable', async () => {
++  const fetchImpl = async () => { throw new TypeError('fetch failed'); };
++  const bridge = createGodotAiBridge({ url: 'http://127.0.0.1:1/mcp', fetchImpl });
++  await assert.rejects(() => bridge.listTools({ fresh: true }), /not reachable/);
++});
+-- 
+2.43.0
+

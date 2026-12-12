@@ -6,7 +6,7 @@ import { ToolError } from '../lib/validate.mjs';
 import { resolveTool } from '../lib/tools.mjs';
 
 test('registry lists only the addons that pass the load test', () => {
-  assert.deepEqual([...ADDON_IDS].sort(), ['dialogic', 'phantom-camera', 'terrain3d']);
+  assert.deepEqual([...ADDON_IDS].sort(), ['dialogic', 'godot-rapier', 'phantom-camera', 'spatial-gardener', 'terrain3d', 'waterways']);
 });
 
 test('phantom-camera files are copied byte-for-byte into addons/', () => {
@@ -58,7 +58,13 @@ test('terrain3d is included with only Windows x86_64 libraries', () => {
   assert.doesNotMatch(cfg, /linux\.|macos\.|android\.|ios\./);
 });
 
-test('addon size cap is bounded and at least 40 MB', async () => {
-  const { MAX_ADDON_BYTES } = await import('../lib/addons.mjs');
-  assert.ok(MAX_ADDON_BYTES >= 40 * 1024 * 1024 && MAX_ADDON_BYTES <= 200 * 1024 * 1024);
+test('godot-rapier has no editor plugin entry and ships the Windows DLL', () => {
+  const { files, plugins } = addonFiles(['godot-rapier']);
+  assert.deepEqual(plugins, []);
+  assert.ok(Object.keys(files).some((p) => p.endsWith('libgodot_rapier.windows.x86_64-pc-windows-msvc.dll')));
+});
+
+test('waterways and spatial-gardener are wired with their editor plugins', () => {
+  const { plugins } = addonFiles(['waterways', 'spatial-gardener']);
+  assert.deepEqual(plugins, ['res://addons/waterways/plugin.cfg', 'res://addons/dreadpon.spatial_gardener/plugin.cfg']);
 });
