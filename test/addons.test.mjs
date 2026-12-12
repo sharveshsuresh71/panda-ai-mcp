@@ -6,7 +6,7 @@ import { ToolError } from '../lib/validate.mjs';
 import { resolveTool } from '../lib/tools.mjs';
 
 test('registry lists only the addons that pass the load test', () => {
-  assert.deepEqual([...ADDON_IDS].sort(), ['dialogic', 'phantom-camera']);
+  assert.deepEqual([...ADDON_IDS].sort(), ['dialogic', 'phantom-camera', 'terrain3d']);
 });
 
 test('phantom-camera files are copied byte-for-byte into addons/', () => {
@@ -21,7 +21,7 @@ test('no addons requested means no addon files', () => {
 });
 
 test('unknown addon id is a tool error', () => {
-  assert.throws(() => addonFiles(['terrain3d']), ToolError);
+  assert.throws(() => addonFiles(['no-such-addon']), ToolError);
 });
 
 test('create_game_project with phantom-camera enables the plugin and includes it in the zip', async () => {
@@ -47,4 +47,13 @@ test('phantom-camera update checker is patched in the copy, not in vendor/', () 
   const text = Buffer.from(files['addons/phantom_camera/scripts/panel/updater/update_button.gd']).toString('utf8');
   assert.match(text, /var response = JSON\.parse_string/);
   assert.doesNotMatch(text, /var response: Array = JSON\.parse_string/);
+});
+
+test('terrain3d is included with only Windows x86_64 libraries', () => {
+  const { files, plugins } = addonFiles(['terrain3d']);
+  assert.deepEqual(plugins, ['res://addons/terrain_3d/plugin.cfg']);
+  const libs = Object.keys(files).filter((p) => p.includes('/bin/'));
+  assert.ok(libs.length >= 1 && libs.every((p) => p.includes('windows') && p.includes('x86_64')), libs.join(', '));
+  const cfg = Buffer.from(files['addons/terrain_3d/terrain.gdextension']).toString('utf8');
+  assert.doesNotMatch(cfg, /linux\.|macos\.|android\.|ios\./);
 });

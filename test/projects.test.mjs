@@ -18,7 +18,8 @@ test('every vendored folder on disk is in the registry', async () => {
   const { readdirSync } = await import('node:fs');
   const onDisk = readdirSync(VENDOR_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const registered = new Set(PROJECTS.map((p) => p.id));
-  assert.deepEqual(onDisk.filter((n) => !registered.has(n)), []);
+  // 'prebuilt' holds trimmed release bundles used by the addon generator, not a separate project.
+  assert.deepEqual(onDisk.filter((n) => !registered.has(n) && n !== 'prebuilt'), []);
 });
 
 test('summary totals add up', () => {
