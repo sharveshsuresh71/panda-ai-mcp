@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "start": "node server/index.mjs",
     "test": "node --test test/*.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:native": "node scripts/build-native.mjs"
   },
   "engines": {
     "node": ">=18.17"

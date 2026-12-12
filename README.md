@@ -54,7 +54,7 @@ npm start                   # http://localhost:8787  (MCP at /mcp)
 For development with hot reload, run `npm start` in one terminal and `npm run dev` in
 another. Vite proxies `/mcp` to the API server.
 
-Tests: `npm test` (31 tests, including the godot-ai bridge against a fake server and the project registry: validation, planning, Godot generation and verification, zip,
+Tests: `npm test` (36 tests, including the native mesh simplifier and the godot-ai bridge against a fake server and the project registry: validation, planning, Godot generation and verification, zip,
 MCP protocol, auth, key redaction).
 
 ## godot-ai bridge
@@ -65,6 +65,10 @@ panda-ai then exposes godot-ai's tools as `godot_*` tools on the same `/mcp` end
 - godot-ai drives a live Godot editor, so its tools return real results only while the editor is open with the godot-ai plugin.
 - If godot-ai is unreachable, its tools are left out of `tools/list`, and calling one returns a clear tool error. Nothing is faked.
 - `panda_status` reports the bridge state (`connected` or `unreachable`) and how many tools it found.
+
+## Native helpers (real wiring)
+
+`npm run build:native` compiles `native/meshopt_cli.cpp` against the vendored meshoptimizer sources (needs `g++`). The helper runs through `lib/native.mjs` with no temporary files, and `panda_mesh_simplify` exposes it over MCP. It reduces an OBJ mesh to a target ratio of triangles and optimizes the vertex cache. Built binaries are not committed.
 
 ## Vendored projects
 
