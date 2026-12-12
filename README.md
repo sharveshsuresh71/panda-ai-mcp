@@ -139,3 +139,7 @@ powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1
 ### Skill libraries
 
 `panda_skills_search` and `panda_skill_read` search and read the vendored SKILL.md files (read-only, ids only, no raw paths).
+
+### Effekseer particles
+
+`panda_effekseer_simulate` runs an Effekseer `.efk` effect headless (no GPU) and reports particle counts. It uses the bundled test effects, such as `Laser02.efk` or `block.efk`. Built by `npm run build:native` into `native/bin/effekseer_cli`.

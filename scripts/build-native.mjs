@@ -89,3 +89,26 @@ const ozzOut = path.join(bin, process.platform === 'win32' ? 'ozz_cli.exe' : 'oz
 await run('g++', [...ozzObjects, path.join(ozzObj, 'ozz_cli.o'), '-o', ozzOut, '-pthread'], { maxBuffer: 64 * 1024 * 1024 });
 console.log(`built ${ozzOut}`);
 
+// effekseer_cli: Effekseer core (headless, no renderer), network code excluded.
+const efkRoot = path.join(root, 'vendor', 'effekseer', 'Dev', 'Cpp');
+const efkObj = path.join(root, 'native', 'build', 'effekseer');
+mkdirSync(efkObj, { recursive: true });
+const efkSources = [];
+const walkEfk = (d) => {
+  for (const e of readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) { if (!/Network/i.test(e.name)) walkEfk(p); }
+    else if (e.name.endsWith('.cpp') && !/Socket|Session|Client|Server/.test(e.name)) efkSources.push(p);
+  }
+};
+walkEfk(path.join(efkRoot, 'Effekseer', 'Effekseer'));
+const efkCompile = (src, obj) => run('g++', ['-std=c++17', '-O2', '-DNDEBUG', '-w', '-I', path.join(efkRoot, 'Effekseer'), '-I', efkRoot, '-c', src, '-o', obj], { maxBuffer: 64 * 1024 * 1024 });
+const efkObjects = efkSources.map((src) => path.join(efkObj, src.slice(efkRoot.length + 1).replace(/[\\/.]/g, '_') + '.o'));
+for (let i = 0; i < efkSources.length; i += concurrency) {
+  await Promise.all(efkSources.slice(i, i + concurrency).map((src, j) => efkCompile(src, efkObjects[i + j])));
+}
+await efkCompile(path.join(root, 'native', 'effekseer_cli.cpp'), path.join(efkObj, 'effekseer_cli.o'));
+const efkOut = path.join(bin, process.platform === 'win32' ? 'effekseer_cli.exe' : 'effekseer_cli');
+await run('g++', [...efkObjects, path.join(efkObj, 'effekseer_cli.o'), '-o', efkOut, '-pthread', '-ldl'], { maxBuffer: 64 * 1024 * 1024 });
+console.log(`built ${efkOut}`);
+
