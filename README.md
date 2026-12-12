@@ -100,7 +100,7 @@ Client syntax changes between versions. Check your client's MCP docs if a comman
 - **MCP:** deploy `api/mcp.mjs` as a serverless function on a platform that supports Node 18+
   (Vercel, Netlify Functions or similar), mapped to `/mcp`. Or run `npm start` on any host.
 - Set `PANDA_MCP_TOKEN` in production. Without it, the endpoint is open.
-- Set `TRUST_PROXY=1` only behind a proxy that sets `X-Forwarded-For`.
+- Set `TRUST_PROXY` to the number of proxies in front of the server (usually `1`). The client IP is taken from the `X-Forwarded-For` entry that your proxy added. Leave it unset if there is no proxy.
 
 **Production gaps to close before launch:**
 - Rate limiting is in-memory per instance. Use a shared store (Redis or Postgres) for multiple instances.

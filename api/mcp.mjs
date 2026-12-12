@@ -2,7 +2,7 @@
 // The MCP handler is stateless, so this runs on any multi-instance platform.
 // Note: the in-memory rate limiter is per instance; use a shared store in production.
 import { handleMcpRequest } from '../lib/mcp.mjs';
-import { createRateLimiter, clientIp } from '../lib/ratelimit.mjs';
+import { createRateLimiter, clientIp, parseTrustedHops } from '../lib/ratelimit.mjs';
 
 const limiter = createRateLimiter({ limit: Number(process.env.RATE_LIMIT || 120), windowMs: 60_000, file: process.env.RATE_LIMIT_FILE || null });
 const MAX_BODY = 256 * 1024;
@@ -27,7 +27,7 @@ export default async function handler(req, res) {
   };
   if (req.method !== 'POST') return send(405, '', { allow: 'POST' });
 
-  const ip = clientIp(req.headers, req.socket?.remoteAddress, process.env.TRUST_PROXY === '1');
+  const ip = clientIp(req.headers, req.socket?.remoteAddress, parseTrustedHops(process.env.TRUST_PROXY));
   const rl = limiter.hit(ip);
   if (!rl.allowed) return send(429, JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32000, message: 'Rate limit exceeded' } }), { 'content-type': 'application/json', 'retry-after': String(Math.ceil(rl.retryAfterMs / 1000)) });
 

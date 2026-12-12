@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handleMcpRequest } from '../lib/mcp.mjs';
-import { createRateLimiter, clientIp } from '../lib/ratelimit.mjs';
+import { createRateLimiter, clientIp, parseTrustedHops } from '../lib/ratelimit.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -18,7 +18,7 @@ if (!process.env.PANDA_MCP_TOKEN) {
   console.warn('Warning: PANDA_MCP_TOKEN is not set. The /mcp endpoint is open to anyone who can reach this server.');
 }
 const MAX_BODY = 256 * 1024;
-const trustProxy = process.env.TRUST_PROXY === '1';
+const trustedHops = parseTrustedHops(process.env.TRUST_PROXY);
 const limiter = createRateLimiter({ limit: Number(process.env.RATE_LIMIT || 120), windowMs: 60_000, file: process.env.RATE_LIMIT_FILE || null });
 
 const MIME = {
@@ -70,7 +70,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
   try {
     if (url.pathname === '/mcp') {
-      const ip = clientIp(req.headers, req.socket.remoteAddress, trustProxy);
+      const ip = clientIp(req.headers, req.socket.remoteAddress, trustedHops);
       const rl = limiter.hit(ip);
       if (!rl.allowed) {
         res.writeHead(429, { 'content-type': 'application/json', 'retry-after': Math.ceil(rl.retryAfterMs / 1000) });
