@@ -10,3 +10,5 @@ data/mapanything/input/*
 data/mapanything/output/
 data/godot-projects/*
 !data/godot-projects/.gitkeep
+__pycache__/
+*.pyc
